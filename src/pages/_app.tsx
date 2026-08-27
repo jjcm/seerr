@@ -1,4 +1,3 @@
-import Layout from '@app/components/Layout';
 import LoadingBar from '@app/components/LoadingBar';
 import PWAHeader from '@app/components/PWAHeader';
 import ServiceWorkerSetup from '@app/components/ServiceWorkerSetup';
@@ -19,11 +18,17 @@ import type { AvailableLocale } from '@server/types/languages';
 import axios from 'axios';
 import type { AppInitialProps, AppProps } from 'next/app';
 import App from 'next/app';
+import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { IntlProvider } from 'react-intl';
 import { SWRConfig } from 'swr';
+
+// Load the authenticated app shell on demand so public routes (login, setup,
+// password reset) do not pay for it on their critical path. Pages that render
+// it server-side still get its chunks preloaded via the loadable manifest.
+const Layout = dynamic(() => import('@app/components/Layout'));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const loadLocaleData = (locale: AvailableLocale): Promise<any> => {
@@ -324,7 +329,12 @@ CoreApp.getInitialProps = async (initialProps) => {
     ? user.settings.locale
     : currentSettings.locale;
 
-  const messages = await loadLocaleData(locale as AvailableLocale);
+  // Every component already carries its default-locale message inline (see
+  // utils/defineMessages), so serializing the full catalog into the document
+  // for the default locale would only duplicate it. react-intl falls back to
+  // the inline defaults silently when locale === defaultLocale.
+  const messages =
+    locale === 'en' ? {} : await loadLocaleData(locale as AvailableLocale);
   await polyfillIntl();
 
   return { ...appInitialProps, user, messages, locale, currentSettings };

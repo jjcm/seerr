@@ -5,7 +5,6 @@ import Button from '@app/components/Common/Button';
 import ImageFader from '@app/components/Common/ImageFader';
 import PageTitle from '@app/components/Common/PageTitle';
 import LanguagePicker from '@app/components/Layout/LanguagePicker';
-import JellyfinLogin from '@app/components/Login/JellyfinLogin';
 import LocalLogin from '@app/components/Login/LocalLogin';
 import PlexLoginButton from '@app/components/Login/PlexLoginButton';
 import useSettings from '@app/hooks/useSettings';
@@ -16,11 +15,20 @@ import { XCircleIcon } from '@heroicons/react/24/solid';
 import { MediaServerType } from '@server/constants/server';
 import axios from 'axios';
 import { useRouter } from 'next/dist/client/router';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { useIntl } from 'react-intl';
 import { CSSTransition, SwitchTransition } from 'react-transition-group';
 import useSWR from 'swr';
+
+// Only Jellyfin/Emby instances render this login form; loading it on demand
+// keeps its form machinery off other instances' critical path. Instances
+// that server-render it still get its chunks preloaded via the loadable
+// manifest.
+const JellyfinLogin = dynamic(
+  () => import('@app/components/Login/JellyfinLogin')
+);
 
 const messages = defineMessages('components.Login', {
   signin: 'Sign In',
