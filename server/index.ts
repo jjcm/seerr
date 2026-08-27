@@ -21,6 +21,7 @@ import checkOverseerrMerge from '@server/lib/overseerrMerge';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import clearCookies from '@server/middleware/clearcookies';
+import inlineCssRoutes from '@server/middleware/inlineCss';
 import servePrecompressed from '@server/middleware/precompressed';
 import routes from '@server/routes';
 import avatarproxy from '@server/routes/avatarproxy';
@@ -282,6 +283,10 @@ app
       }
       expressNext();
     });
+
+    // Inline the render-blocking stylesheet into public entry-page HTML so
+    // first paint does not wait on an extra round trip
+    server.use(inlineCssRoutes(PUBLIC_CACHEABLE_ROUTES));
 
     server.get('*path', (req, res) => handle(req, res));
     server.use(
