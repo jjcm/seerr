@@ -18,7 +18,7 @@ const gzip = promisify(zlib.gzip);
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const TARGET_DIRS = [path.join(root, '.next', 'static'), path.join(root, 'public')];
+const TARGET_DIRS = [path.join(root, '.next', 'static')];
 
 const COMPRESSIBLE = new Set([
   '.js',
