@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
   experimental: {
     scrollRestoration: true,
     largePageDataBytes: 512 * 1000,
+    // Merge small JS chunks so entry routes need fewer requests
+    turbopackChunking: {
+      minChunkSize: 150 * 1000,
+      maxChunkCountPerGroup: 12,
+    },
   },
 };
 
