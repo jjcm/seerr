@@ -329,7 +329,12 @@ CoreApp.getInitialProps = async (initialProps) => {
     ? user.settings.locale
     : currentSettings.locale;
 
-  const messages = await loadLocaleData(locale as AvailableLocale);
+  // Every component already carries its default-locale message inline (see
+  // utils/defineMessages), so serializing the full catalog into the document
+  // for the default locale would only duplicate it. react-intl falls back to
+  // the inline defaults silently when locale === defaultLocale.
+  const messages =
+    locale === 'en' ? {} : await loadLocaleData(locale as AvailableLocale);
   await polyfillIntl();
 
   return { ...appInitialProps, user, messages, locale, currentSettings };
