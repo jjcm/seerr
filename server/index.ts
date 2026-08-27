@@ -268,6 +268,21 @@ app
       )
     );
 
+    // Public entry pages get a short private freshness window so repeat
+    // visits within it skip the document round trip entirely; the ETag Next
+    // already sets covers revalidation afterwards.
+    const PUBLIC_CACHEABLE_ROUTES = ['/login', '/resetpassword'];
+    server.use((req, res, expressNext) => {
+      if (
+        req.method === 'GET' &&
+        PUBLIC_CACHEABLE_ROUTES.includes(req.path) &&
+        !req.headers.cookie?.includes('connect.sid')
+      ) {
+        res.setHeader('Cache-Control', 'private, max-age=60, must-revalidate');
+      }
+      expressNext();
+    });
+
     server.get('*path', (req, res) => handle(req, res));
     server.use(
       (
